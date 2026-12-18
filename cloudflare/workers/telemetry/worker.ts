@@ -9,8 +9,8 @@ const CAPTURE_PATH = "/i/v1/analytics/events";
 const MAX_BYTES = 256 * 1024;
 const MAX_EVENTS = 100;
 
-const EVENTS = new Set(contract.accepts.events);
-const PROPERTIES = new Set(contract.accepts.properties);
+const EVENTS = new Set(contract.events);
+const PROPERTIES = new Set(contract.properties);
 
 // The SDK's headers PostHog requires. Everything else, the IP headers first, is left behind.
 const HEADERS = [

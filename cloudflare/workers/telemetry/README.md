@@ -29,7 +29,7 @@ changes, regenerate it in the same breath as that release:
 uvx --from ci-doctorr ci-doctor telemetry schema > contract.json   # or `uv run ...` in a checkout
 ```
 
-The Worker reads `accepts.events` and `accepts.properties`; the rest documents each field.
+The Worker reads `events` and `properties`.
 
 ## Secrets and settings
 

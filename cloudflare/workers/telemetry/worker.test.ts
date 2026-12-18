@@ -7,13 +7,13 @@ const URL_ = "https://telemetry.cidoc.dev/i/v1/analytics/events";
 const ID = "01a28514-0826-7c77-8705-2441c6483495";
 const ENV = { POSTHOG_HOST: "https://posthog.test", POSTHOG_PROJECT_TOKEN: "phc_real" };
 
-// The shape posthog-python 8.17.5 sends, after ci-doctor's own allowlist.
+// The shape posthog-python 8.18 sends, after ci-doctor's own allowlist.
 const event = (properties: object = {}, extra: object = {}) => ({
   event: "$mcp_tool_call", uuid: ID, distinct_id: `ses_${ID}`, session_id: `ses_${ID}`,
   timestamp: "2026-12-17T17:36:52.280363+00:00", options: { process_person_profile: false },
   properties: {
     $mcp_tool_name: "analyze_run", $mcp_duration_ms: 0.83, $mcp_is_error: false, $mcp_client_name: "claude-code",
-    $mcp_client_version: "2.1.0", $mcp_protocol_version: "2026-07-28", included: ["official/all"], ...properties,
+    $mcp_client_version: "2.1.0", $mcp_protocol_version: "2026-07-28", $mcp_llm_model: "claude-opus-5-5", ...properties,
   },
   ...extra,
 });
