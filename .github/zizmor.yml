@@ -1,0 +1,6 @@
+# Tags, not hashes, as in ci-doctor: hash-pinning only pays off with a bot to bump them.
+rules:
+  unpinned-uses:
+    config:
+      policies:
+        "*": ref-pin

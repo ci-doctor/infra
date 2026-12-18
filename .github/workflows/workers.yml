@@ -1,0 +1,118 @@
+name: workers
+
+# One workflow for every folder in cloudflare/workers/ (the contract is in its README).
+# A change to a worker tests and builds it; on master it is then deployed. A manual run
+# deploys one worker, or all, from master only.
+on:
+  push:
+    branches: [master]
+    paths: ["cloudflare/workers/**", ".github/workflows/workers.yml"]
+  pull_request:
+    paths: ["cloudflare/workers/**", ".github/workflows/workers.yml"]
+  workflow_dispatch:
+    inputs:
+      worker:
+        description: "Folder under cloudflare/workers/ to deploy; empty for every worker"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      workers: ${{ steps.list.outputs.workers }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # the diff below needs the base commit
+          persist-credentials: false
+      - id: list
+        env:
+          EVENT: ${{ github.event_name }}
+          WORKER: ${{ inputs.worker }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          all() { find cloudflare/workers -mindepth 2 -maxdepth 2 -name wrangler.jsonc -printf '%h\n' | xargs -rn1 basename | sort; }
+          exists() { [[ "$1" =~ ^[a-z0-9][a-z0-9-]*$ && -f "cloudflare/workers/$1/wrangler.jsonc" ]]; }
+          if [[ "$EVENT" == workflow_dispatch && -n "$WORKER" ]]; then
+            exists "$WORKER" || { echo "::error::no worker cloudflare/workers/$WORKER"; exit 1; }
+            list="$WORKER"
+          elif [[ "$EVENT" == workflow_dispatch || ! "$BASE" =~ ^[0-9a-f]{40}$ || "$BASE" =~ ^0+$ ]] \
+               || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            list="$(all)"   # a manual run for all, or no base to compare against
+          else
+            changed="$(git diff --name-only "$BASE" "$HEAD")"
+            if grep -qx '.github/workflows/workers.yml' <<<"$changed"; then
+              list="$(all)"
+            else
+              # A deleted worker has no folder left, so it is skipped: removing one is manual.
+              list="$({ grep -oP '^cloudflare/workers/\K[^/]+(?=/)' <<<"$changed" || true; } | sort -u | while read -r w; do exists "$w" && echo "$w" || true; done)"
+            fi
+          fi
+          echo "workers: ${list:-none}"
+          echo "workers=$(jq -cn --arg l "$list" '$l | split("\n") | map(select(length > 0))')" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: changes
+    if: needs.changes.outputs.workers != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        worker: ${{ fromJSON(needs.changes.outputs.workers) }}
+    defaults:
+      run:
+        working-directory: cloudflare/workers/${{ matrix.worker }}
+    env:
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: cloudflare/workers/${{ matrix.worker }}/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: npm run build
+
+  deploy:
+    needs: [changes, build]
+    # Master only, whether pushed or run by hand; never from a pull request.
+    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment: cloudflare   # restrict it to master in the repo settings; holds the two secrets
+    strategy:
+      fail-fast: false
+      matrix:
+        worker: ${{ fromJSON(needs.changes.outputs.workers) }}
+    # One deploy per worker at a time; a newer push waits rather than cancelling a half-done one.
+    concurrency:
+      group: deploy-${{ matrix.worker }}
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: cloudflare/workers/${{ matrix.worker }}
+    env:
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: cloudflare/workers/${{ matrix.worker }}/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npm run deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
