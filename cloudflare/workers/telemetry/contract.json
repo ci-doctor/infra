@@ -3,7 +3,8 @@
   "events": [
     "$mcp_initialize",
     "$mcp_tool_call",
-    "$mcp_tools_list"
+    "$mcp_tools_list",
+    "brief"
   ],
   "properties": [
     "$geoip_disable",
@@ -23,6 +24,16 @@
     "$mcp_tool_name",
     "$os",
     "$python_version",
-    "contract"
+    "ci",
+    "confidence",
+    "contract",
+    "coverage",
+    "custom_fired",
+    "evidence",
+    "evidence_tokens",
+    "fired",
+    "phase",
+    "reason",
+    "rule"
   ]
 }
