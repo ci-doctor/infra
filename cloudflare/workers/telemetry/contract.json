@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "events": [
+    "$mcp_initialize",
+    "$mcp_tool_call",
+    "$mcp_tools_list"
+  ],
+  "properties": [
+    "$geoip_disable",
+    "$lib",
+    "$lib_version",
+    "$mcp_client_name",
+    "$mcp_client_version",
+    "$mcp_duration_ms",
+    "$mcp_is_error",
+    "$mcp_listed_tool_names",
+    "$mcp_llm_model",
+    "$mcp_llm_model_source",
+    "$mcp_protocol_version",
+    "$mcp_server_name",
+    "$mcp_server_version",
+    "$mcp_source",
+    "$mcp_tool_name",
+    "$os",
+    "$python_version",
+    "contract"
+  ]
+}
