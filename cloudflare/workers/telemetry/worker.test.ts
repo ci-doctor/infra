@@ -59,6 +59,17 @@ test("drops only the event with an unknown field", async () => {
   assert.equal(JSON.parse(sent[0].body).batch.length, 1);
 });
 
+test("keeps a brief as ci-doctor sends it, its matcher list empty or not", () => {
+  const brief = {
+    ci: "github", phase: "script", reason: "script_failure", rule: "step_script", confidence: "high",
+    coverage: "specific", custom_fired: 0, evidence: "full", evidence_tokens: 1200, contract: 1,
+  };
+  for (const fired of [["pytest.summary", "python.traceback"], []]) {
+    const out = clean({ ...event(), event: "brief", properties: { ...brief, fired } }) as any;
+    assert.deepEqual(out.properties.fired, fired);
+  }
+});
+
 test("refuses anything that could be free text", () => {
   for (const value of [
     "/home/me/app.py", "https://x.test/a", "me@x.test", "a: b", "line\nline", "a/b/c", "x".repeat(81), { a: 1 }, null, ["a@b"],
