@@ -32,6 +32,9 @@
     "evidence",
     "evidence_tokens",
     "fired",
+    "jobs",
+    "jobs_unrecognised",
+    "matchers_rev",
     "phase",
     "reason",
     "rule"
