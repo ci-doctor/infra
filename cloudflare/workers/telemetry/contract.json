@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "events": [
     "$mcp_initialize",
     "$mcp_tool_call",
@@ -32,6 +32,9 @@
     "evidence",
     "evidence_tokens",
     "fired",
+    "jobs",
+    "jobs_unrecognised",
+    "matchers_rev",
     "phase",
     "reason",
     "rule"
