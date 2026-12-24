@@ -71,13 +71,13 @@ test("keeps a brief as ci-doctor sends it, its matcher list empty or not", () =>
 });
 
 test("keeps an analyze_run call with its matchers, and one from before it had them", () => {
-  const found = { jobs: 3, jobs_unrecognised: 1, matchers_rev: "9f2c41d07ab3", contract: 2 };
+  const found = { jobs: 3, jobs_unrecognised: 1, matchers_rev: "9f2c41d07ab3" };
   for (const fired of [["pytest.summary", "ruff.check"], []]) {
     const out = clean(event({ ...found, fired })) as any;
     assert.deepEqual(out.properties.fired, fired);
     assert.equal(out.properties.matchers_rev, "9f2c41d07ab3");
   }
-  assert.ok(clean(event({ contract: 1 })));  // 1.0.0rc1
+  assert.ok(clean(event()));  // 1.0.0rc1
 });
 
 test("refuses anything that could be free text", () => {

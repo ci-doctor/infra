@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 1,
   "events": [
     "$mcp_initialize",
     "$mcp_tool_call",
