@@ -31,6 +31,10 @@ uvx --from ci-doctorr ci-doctor telemetry schema > contract.json   # or `uv run 
 
 The Worker reads `events` and `properties`.
 
+**Keep `contract` in `properties` while 1.0.0rc1 to rc4 are in use.** Newer versions don't send it, so a
+regenerated file lacks it, and the Worker drops every event with a field it doesn't know. Until
+those versions are gone from PostHog, add it back after regenerating.
+
 ## Secrets and settings
 
 | What | Where | Why |
